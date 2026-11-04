@@ -156,9 +156,9 @@ Adjust the command if your project configuration uses a different entry point.
 
 ## Author's
 
-**Mohd Umar Inamdar**
-**Aashi Gupta**
-**Mithil Gujrathi**
+- **Mohd Umar Inamdar**
+- **Aashi Gupta**
+- **Mithil Gujrathi**
 
 GitHub: [mohd-umar1](https://github.com/mohd-umar1)
 
