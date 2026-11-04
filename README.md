@@ -154,9 +154,11 @@ Adjust the command if your project configuration uses a different entry point.
 - Keep local datasets, generated vector databases, and virtual environments out of the repository.
 - Never commit API credentials or other sensitive information.
 
-## Author
+## Author's
 
 **Mohd Umar Inamdar**
+**Aashi Gupta**
+**Mithil Gujrathi**
 
 GitHub: [mohd-umar1](https://github.com/mohd-umar1)
 
