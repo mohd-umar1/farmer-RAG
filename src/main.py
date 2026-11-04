@@ -20,8 +20,39 @@ import chromadb
 from langchain_groq import ChatGroq
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
+<<<<<<< HEAD
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+=======
+from langchain_classic.chains.retrieval import create_retrieval_chain
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
+from langchain_core.prompts import ChatPromptTemplate
+import streamlit as st
+from farmer_proj.api.geocoding import get_coordinates
+
+load_dotenv()
+
+groq_key = os.getenv("GROQ_API_KEY")
+
+if not groq_key:
+    raise ValueError("groq api  key not found")
+
+print("loading pdfs")
+
+loader = DirectoryLoader(
+    "D:\\farmer_proj_RAG\\farmer-proj\\src\\farmer_proj\\Data",
+    glob="*.pdf",
+    loader_cls=PyPDFLoader 
+)
+
+documents = loader.load()
+
+for doc in documents:
+    source = doc.metadata.get("source","")
+    filename = os.path.basename(source)
+    district = os.path.splitext(filename)[0]
+    doc.metadata["district"] = district
+>>>>>>> 7b160a66c04c754c73c536ebfd1bdf07012ffc9f
 
 
 # ---------------------------------------------------------------------------
@@ -32,6 +63,7 @@ LLM_MODEL = "openai/gpt-oss-20b"
 TOP_K = 4
 HISTORY_TURNS = 6
 
+<<<<<<< HEAD
 # Chunks scoring below this similarity (0 to 1) are treated as not relevant.
 # Raise it if unrelated references still show up, lower it if real questions
 # get no references.
@@ -45,6 +77,16 @@ STATES = [
     "Maharashtra", "Gujarat", "Madhya Pradesh", "Uttar Pradesh", "Rajasthan",
     "Karnataka", "Tamil Nadu", "Andhra Pradesh", "Telangana", "Punjab", "Haryana", "Other",
 ]
+=======
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=80
+)
+
+chunks = splitter.split_documents(documents)
+
+print(f"{len(chunks)} number of chunks created")
+>>>>>>> 7b160a66c04c754c73c536ebfd1bdf07012ffc9f
 
 SUGGESTIONS = [
     "What are the common diseases affecting tomato crops?",
@@ -63,7 +105,58 @@ SMALL_TALK = re.compile(
 SYSTEM_PROMPT = """
 You are AgriWise, an agricultural assistant designed to help farmers.
 
+<<<<<<< HEAD
 Answer questions using the provided agricultural knowledge base.
+=======
+if os.path.exists(persist_directory):
+    print("loading existing vector database")
+
+    db=Chroma(
+            persist_directory=persist_directory,
+            embedding_function=embedding
+    )
+else:
+    print("creating vector database")
+
+    db=Chroma.from_documents(
+        chunks,
+        embedding,
+        persist_directory=persist_directory
+    )
+
+data = db.get(include=["metadatas"])
+
+print("Number of documents:", len(data["metadatas"]))
+
+for metadata in data["metadatas"][:10]:
+    print(metadata)
+
+lang = input("enter your prefered language: ")
+
+state = input("enter your State: ")
+
+city = input("enter your city: ")
+
+coordinates = get_coordinates(state,city)
+
+print(coordinates['lat'],coordinates['lon'])
+
+retriever = db.as_retriever(search_kwargs={"k":8
+                                           })
+
+llm =ChatGroq(
+    model="openai/gpt-oss-20b",
+    temperature=0.4
+)
+
+prompt = ChatPromptTemplate.from_template(
+f"""
+You are an expert agricultural assistant.
+
+Answer the user's question using the retrieved context as your primary source.
+
+Answer in {lang} language
+>>>>>>> 7b160a66c04c754c73c536ebfd1bdf07012ffc9f
 
 Instructions:
 
